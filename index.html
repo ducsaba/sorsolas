@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorsoló</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 24px;
+      padding: 40px 48px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+      color: #fff;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #f72585, #7209b7, #4361ee, #4cc9f0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.45);
+      font-size: 0.9rem;
+      margin-bottom: 36px;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 8px;
+    }
+
+    .input-group input {
+      width: 100%;
+      background: rgba(255,255,255,0.1);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: #4cc9f0;
+      background: rgba(76,201,240,0.1);
+    }
+
+    .input-group input::-webkit-inner-spin-button,
+    .input-group input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f72585, #7209b7, #4361ee);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 8px 32px rgba(114,9,183,0.4);
+    }
+
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(114,9,183,0.55); }
+    .btn:active { transform: translateY(0); }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      pointer-events: none;
+    }
+
+    .error {
+      text-align: center;
+      color: #f72585;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    .results-section {
+      margin-top: 32px;
+      display: none;
+    }
+
+    .results-label {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 16px;
+    }
+
+    .balls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .ball {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.4);
+      transform: scale(0);
+      animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ball::after {
+      content: '';
+      position: absolute;
+      top: 8px; left: 10px;
+      width: 14px; height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      transform: rotate(-30deg);
+    }
+
+    @keyframes pop {
+      to { transform: scale(1); }
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin: 32px 0 0;
+    }
+
+    .sorted-list {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎲 SORSOLÓ</h1>
+    <p class="subtitle">Adj meg egy tartományt és a kihúzandó számok darabszámát</p>
+
+    <div class="inputs">
+      <div class="input-group">
+        <label>1-től</label>
+        <input type="number" id="rangeMax" value="90" min="2" max="10000" />
+      </div>
+      <div class="input-group">
+        <label>Kihúz</label>
+        <input type="number" id="drawCount" value="5" min="1" max="10000" />
+      </div>
+    </div>
+
+    <button class="btn" onclick="draw()">✨ Sorsolás!</button>
+    <div class="error" id="error"></div>
+
+    <div class="results-section" id="results">
+      <hr class="divider" />
+      <p class="results-label">Kihúzott számok</p>
+      <div class="balls" id="balls"></div>
+      <p class="sorted-list" id="sorted"></p>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = [
+      'linear-gradient(135deg,#f72585,#b5179e)',
+      'linear-gradient(135deg,#7209b7,#560bad)',
+      'linear-gradient(135deg,#4361ee,#3a0ca3)',
+      'linear-gradient(135deg,#4895ef,#4cc9f0)',
+      'linear-gradient(135deg,#f77f00,#d62828)',
+      'linear-gradient(135deg,#06d6a0,#118ab2)',
+      'linear-gradient(135deg,#ffd166,#ef476f)',
+      'linear-gradient(135deg,#43aa8b,#277da1)',
+    ];
+
+    function draw() {
+      const max = parseInt(document.getElementById('rangeMax').value);
+      const count = parseInt(document.getElementById('drawCount').value);
+      const err = document.getElementById('error');
+      const resultsEl = document.getElementById('results');
+
+      err.textContent = '';
+
+      if (isNaN(max) || max < 2) { err.textContent = 'A tartomány legalább 2 legyen!'; return; }
+      if (isNaN(count) || count < 1) { err.textContent = 'Legalább 1 számot húzz ki!'; return; }
+      if (count > max) { err.textContent = `Legfeljebb ${max} számot húzhatsz ki 1–${max} közül!`; return; }
+      if (count > 200) { err.textContent = 'Egyszerre legfeljebb 200 számot lehet kihúzni.'; return; }
+
+      // Fisher-Yates shuffle on pool 1..max
+      const pool = Array.from({length: max}, (_, i) => i + 1);
+      for (let i = max - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const drawn = pool.slice(0, count).sort((a, b) => a - b);
+
+      // Render balls
+      const ballsEl = document.getElementById('balls');
+      ballsEl.innerHTML = '';
+
+      // Decide size based on count
+      const size = count <= 10 ? 58 : count <= 30 ? 46 : 36;
+      const fontSize = count <= 10 ? '1.1rem' : count <= 30 ? '0.9rem' : '0.72rem';
+
+      drawn.forEach((n, i) => {
+        const div = document.createElement('div');
+        div.className = 'ball';
+        div.style.background = COLORS[i % COLORS.length];
+        div.style.animationDelay = `${Math.min(i * 60, 1200)}ms`;
+        div.style.width = div.style.height = size + 'px';
+        div.style.fontSize = fontSize;
+        div.textContent = n;
+        ballsEl.appendChild(div);
+      });
+
+      document.getElementById('sorted').textContent =
+        count > 10 ? `Összesen ${count} szám, ${drawn[0]}–${drawn[drawn.length-1]} között` : '';
+
+      resultsEl.style.display = 'block';
+    }
+
+    // Enter to draw
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') draw(); });
+  </script>
+</body>
+</html>
